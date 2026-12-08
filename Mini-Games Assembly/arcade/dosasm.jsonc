@@ -1,0 +1,48 @@
+{
+    "$schema": "https://raw.githubusercontent.com/dosasm/masm-tasm/refs/heads/v2/dev/dosasm-action/v1.schema.json",
+    "action": {
+        "copyFileAs": null,
+        "before": [
+            "mount c ${<built-in>/TASM.jsdos}",
+            "mount d ${actionFolder}",
+            "PATH %PATH%;C:\\TASM",
+            "d:",
+            "cd d:\\"
+        ],
+        "open": [
+            "dir"
+        ],
+        "run": [
+            "TASM main.asm",
+            "IF NOT ERRORLEVEL 1 TLINK main.obj",
+            "IF NOT ERRORLEVEL 1 main.exe"
+        ],
+        "debug": [
+            "TASM /zi main.asm",
+            "IF NOT ERRORLEVEL 1 TLINK /v/3 main.obj",
+            "copy C:\\TASM\\TDC2.TD TDCONFIG.TD",
+            "IF NOT ERRORLEVEL 1 TD -cTDCONFIG.TD main.exe"
+        ],
+        "overwrite": [
+            {
+                "when": {
+                    "emulator": "dosbox"
+                },
+                "run": [
+                    "TASM main.asm > ${logfile}",
+                    "type ${logfile}",
+                    "IF NOT ERRORLEVEL 1 TLINK main.obj >> ${logfile}",
+                    "IF NOT ERRORLEVEL 1 main.exe"
+                ],
+                "debug": [
+                    "TASM /zi main.asm > ${logfile}",
+                    "type ${logfile}",
+                    "IF NOT ERRORLEVEL 1 TLINK /v/3 main.obj >> ${logfile}",
+                    "copy C:\\TASM\\TDC2.TD TDCONFIG.TD",
+                    "IF NOT ERRORLEVEL 1 TD -cTDCONFIG.TD main.exe"
+                ]
+            }
+        ]
+    }
+}
+
