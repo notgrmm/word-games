@@ -104,30 +104,19 @@ hm_turn:
         mov  al, hm_found
         cmp  al, hm_word_len
         jne  hm_not_won
-        jmp  hm_win
+        jmp  SHORT hm_win
 hm_not_won:
         cmp  hm_wrong, hm_MAX_WRONG
         jb   hm_input
         jmp  hm_lose
 
 hm_input:
-        mov  ah, 01h
-        int  21h
-        cmp  al, 0                  ; skip extended key scan code
-        jne  hm_chk_esc
-        mov  ah, 08h
-        int  21h
-        jmp  hm_invalid
-hm_chk_esc:
+        call READ_KEY_UPPER
+        cmp  al, 0                  ; extended key
+        je   hm_invalid
         cmp  al, 1Bh
-        jne  hm_chk_case
+        jne  hm_chk_upper
         jmp  hm_exit
-hm_chk_case:
-        cmp  al, 'a'                ; auto-uppercase
-        jb   hm_chk_upper
-        cmp  al, 'z'
-        ja   hm_invalid
-        sub  al, 20h
 hm_chk_upper:
         cmp  al, 'A'
         jb   hm_invalid
@@ -178,7 +167,7 @@ hm_win:
         mov  dl, 20
         mov  si, OFFSET hm_win_msg
         call PRINT_STR_AT
-        jmp  hm_ask
+        jmp  SHORT hm_ask
 
 hm_lose:
         mov  dh, 19

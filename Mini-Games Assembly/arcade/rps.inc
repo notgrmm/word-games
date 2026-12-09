@@ -153,6 +153,7 @@ rps_got_right:
         mov  dx, OFFSET rps_s_bo
         call PRINT_STR
         call DELAY_TICKS
+        call FLUSH_KEYS             ; drop keys pressed during animation
 
         ; Phase 2: Reveal both hands
         call RPS_HEADER
@@ -288,7 +289,7 @@ rps_have_res:
         je   rps_tie
         cmp  al, 1
         je   rps_win
-        jmp  rps_lose
+        jmp  SHORT rps_lose
 
 rps_tie:
         inc  rps_ties
@@ -309,7 +310,7 @@ rps_tie:
 rps_win:
         inc  rps_p_wins
         mov  si, OFFSET rps_s_win
-        jmp  rps_result
+        jmp  SHORT rps_result
 rps_lose:
         inc  rps_c_wins
         mov  si, OFFSET rps_s_lose
@@ -460,7 +461,7 @@ rps_rs_loop:
         shl  bx, 1
         mov  dx, rps_names[bx]
         call PRINT_STR
-        jmp  rps_rs_done
+        jmp  SHORT rps_rs_done
 rps_rs_esc:
         xor  al, al
 rps_rs_done:
@@ -483,12 +484,12 @@ rps_lr_loop:
         mov  dx, OFFSET rps_s_rgt
         call PRINT_STR
         mov  al, 1
-        jmp  rps_lr_done
+        jmp  SHORT rps_lr_done
 rps_lr_left:
         mov  dx, OFFSET rps_s_lft
         call PRINT_STR
         xor  al, al
-        jmp  rps_lr_done
+        jmp  SHORT rps_lr_done
 rps_lr_esc:
         mov  al, 0FFh
 rps_lr_done:

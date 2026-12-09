@@ -50,13 +50,13 @@ mn_menu_loop:
         call PRINT_STR
 
 mn_read_key:
-        mov  ah, 01h
+        mov  ah, 08h                ; no echo (avoids echoing ESC/BS/CR)
         int  21h
         cmp  al, 0                  ; discard extended scan code
         jne  mn_not_ext
         mov  ah, 08h
         int  21h
-        jmp  mn_bad_choice
+        jmp  SHORT mn_bad_choice
 
 mn_not_ext:
         cmp  al, '1'
@@ -84,6 +84,7 @@ mn_bad_choice:
         call PRINT_STR
         mov  cx, 18                 ; 18 ticks ~= 1 sec
         call DELAY_TICKS
+        call FLUSH_KEYS
         jmp  mn_menu_loop
 
 mn_exit:
@@ -127,15 +128,15 @@ GET_RANDOM PROC
         int  1Ah
         push dx
 
-        mov  ax, mn_seed            ; seed = seed * 25173 + 13849 + timer
+        mov  ax, mn_seed            ; full-period LCG: seed = seed * 25173 + 13849
         mov  cx, 25173
         mul  cx
         add  ax, 13849
-        pop  cx
-        add  ax, cx
         mov  mn_seed, ax
 
+        pop  cx
         mov  al, ah                 ; high byte has better distribution
+        xor  al, cl                 ; mix timer entropy without breaking LCG period
         xor  ah, ah
         cmp  bl, 0
         je   mn_rnd_done
@@ -351,6 +352,45 @@ mn_vf_loop:
         pop  dx
         ret
 VID_FILL_ROW ENDP
+
+; Write unsigned 16-bit AX as decimal with color BL at DH, DL (returns DL after digits)
+VID_PRINT_NUM PROC
+        push ax
+        push bx
+        push cx
+        push si
+        push di
+
+        mov  si, bx                 ; save color attribute in SI low byte
+        mov  di, dx                 ; save (DH=row, DL=col)
+        mov  bx, 10
+        xor  cx, cx
+mn_vpn_div:
+        xor  dx, dx
+        div  bx
+        push dx                     ; digits pushed in reverse order
+        inc  cx
+        test ax, ax
+        jnz  mn_vpn_div
+
+        mov  dx, di                 ; restore (DH=row, DL=col)
+        mov  ax, si
+        mov  ah, al                 ; AH = color attribute
+mn_vpn_out:
+        pop  bx
+        mov  al, bl
+        add  al, '0'
+        call VID_PUTC
+        inc  dl
+        loop mn_vpn_out
+
+        pop  di
+        pop  si
+        pop  cx
+        pop  bx
+        pop  ax
+        ret
+VID_PRINT_NUM ENDP
 
 INCLUDE hangman.inc
 INCLUDE typing.inc

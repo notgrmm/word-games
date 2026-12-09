@@ -1,0 +1,80 @@
+{
+    "masmtasm.ASM.mode": "workspace",
+    "masmtasm.ASM.emulator": "dosbox",
+    "masmtasm.ASM.assembler": "TASM",
+    "masmtasm.ASM.actions": {
+        "TASM": {
+            "baseBundle": "<built-in>/TASM.jsdos",
+            "before": [
+                "set PATH=C:\\TASM",
+                "IF EXIST MINI-G~1\\arcade\\main.asm cd MINI-G~1\\arcade",
+                "IF EXIST arcade\\main.asm cd arcade"
+            ],
+            "run": [
+                ">IF EXIST main.obj del main.obj",
+                ">IF EXIST main.exe del main.exe",
+                "TASM main.asm",
+                "TLINK main.obj",
+                ">IF EXIST main.exe main.exe"
+            ],
+            "debug": [
+                ">IF EXIST main.obj del main.obj",
+                ">IF EXIST main.exe del main.exe",
+                "TASM /zi main.asm",
+                "TLINK /v/3 main.obj",
+                ">copy C:\\TASM\\TDC2.TD TDCONFIG.TD",
+                ">IF EXIST main.exe TD -cTDCONFIG.TD main.exe"
+            ]
+        },
+        "MASM-v6.11": {
+            "baseBundle": "<built-in>/MASM-v6.11.jsdos",
+            "before": [
+                "set PATH=C:\\MASM",
+                "IF EXIST MINI-G~1\\arcade\\main.asm cd MINI-G~1\\arcade",
+                "IF EXIST arcade\\main.asm cd arcade"
+            ],
+            "run": [
+                ">IF EXIST main.obj del main.obj",
+                ">IF EXIST main.exe del main.exe",
+                "masm main.asm;",
+                "link main.obj;",
+                ">IF EXIST main.exe main.exe"
+            ],
+            "debug": [
+                ">IF EXIST main.obj del main.obj",
+                ">IF EXIST main.exe del main.exe",
+                "masm main.asm;",
+                "link main.obj;",
+                ">IF EXIST main.exe debug main.exe"
+            ]
+        },
+        "MASM-v5.00": {
+            "baseBundle": "<built-in>/MASM-v5.00.jsdos",
+            "before": [
+                "set PATH=C:\\MASM",
+                "IF EXIST MINI-G~1\\arcade\\main.asm cd MINI-G~1\\arcade",
+                "IF EXIST arcade\\main.asm cd arcade"
+            ],
+            "run": [
+                ">IF EXIST main.obj del main.obj",
+                ">IF EXIST main.exe del main.exe",
+                "masm main.asm;",
+                "link main.obj;",
+                ">IF EXIST main.exe main.exe"
+            ],
+            "debug": [
+                ">IF EXIST main.obj del main.obj",
+                ">IF EXIST main.exe del main.exe",
+                "masm main.asm;",
+                "link main.obj;",
+                ">IF EXIST main.exe debug main.exe"
+            ],
+            "support": [
+                "jsdos",
+                "dosbox",
+                "dosbox-x",
+                "msdos player"
+            ]
+        }
+    }
+}

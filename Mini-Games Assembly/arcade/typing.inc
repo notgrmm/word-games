@@ -127,7 +127,7 @@ tb_main_loop:
         call TB_HANDLE_KEY
         cmp  tb_quit, 0
         je   tb_ml_timer
-        jmp  tb_leave
+        jmp  SHORT tb_leave
 
         ; BIOS timer pacing (18.2 Hz)
 tb_ml_timer:
@@ -144,7 +144,7 @@ tb_ml_timer:
         call TB_GAME_TICK
         cmp  tb_lives, 0
         jne  tb_ml_draw
-        jmp  tb_gameover
+        jmp  SHORT tb_gameover
 
         ; Redraw only when state changed
 tb_ml_draw:
@@ -277,7 +277,7 @@ tb_kl_letter:
         jne  tb_kl_target
         mov  tb_msg, OFFSET tb_m_empty
         mov  tb_msg_attr, tb_C_HINT
-        jmp  tb_kl_done
+        jmp  SHORT tb_kl_done
 
 tb_kl_target:
         mov  cl, tb_armor[bx]
@@ -288,9 +288,13 @@ tb_kl_target:
         jne  tb_kl_miss
         mov  tb_armor[bx], 0
         add  tb_score, 5
+        cmp  tb_score, 150
+        jb   tb_kl_armor_msg
+        mov  tb_speed, 2
+tb_kl_armor_msg:
         mov  tb_msg, OFFSET tb_m_armor
         mov  tb_msg_attr, tb_C_HINT
-        jmp  tb_kl_done
+        jmp  SHORT tb_kl_done
 
 tb_kl_word:
         mov  si, bx
@@ -305,11 +309,11 @@ tb_kl_word:
         cmp  BYTE PTR [si+1], '$'
         jne  tb_kl_hit
         call TB_KILL
-        jmp  tb_kl_done
+        jmp  SHORT tb_kl_done
 tb_kl_hit:
         mov  tb_msg, OFFSET tb_m_hit
         mov  tb_msg_attr, tb_C_ZOMBIE
-        jmp  tb_kl_done
+        jmp  SHORT tb_kl_done
 
 tb_kl_miss:
         mov  tb_msg, OFFSET tb_m_miss
@@ -382,6 +386,8 @@ tb_gt_next:
         jmp  tb_gt_lane
 
 tb_gt_spawn:
+        cmp  tb_lives, 0            ; don't spawn a phantom zombie on Game Over tick
+        je   tb_gt_done
         inc  tb_spawn_cnt
         mov  al, tb_spawn_cnt
         cmp  al, tb_spawn_delay
@@ -396,7 +402,8 @@ TB_GAME_TICK ENDP
 
 ; Zombie reached column 7 in lane BX
 TB_BRAIN_HIT PROC
-        push dx
+        push ax
+        push bx
         mov  tb_active[bx], 0
         cmp  tb_lives, 0
         je   tb_bh_msg
@@ -405,9 +412,11 @@ tb_bh_msg:
         mov  tb_msg, OFFSET tb_m_eaten
         mov  tb_msg_attr, tb_C_FAST
         mov  tb_dirty, 1
-        mov  dl, 07h                ; speaker beep
-        call PRINT_CHAR
-        pop  dx
+        mov  ax, 0E07h              ; BIOS speaker beep (avoids DOS Ctrl-C check)
+        xor  bh, bh
+        int  10h
+        pop  bx
+        pop  ax
         ret
 TB_BRAIN_HIT ENDP
 
@@ -432,7 +441,7 @@ tb_sp_find:
         xor  bx, bx
 tb_sp_wrap:
         loop tb_sp_find
-        jmp  tb_sp_done
+        jmp  SHORT tb_sp_done
 
 tb_sp_found:
         mov  tb_active[bx], 1
@@ -495,6 +504,7 @@ TB_DRAW_ALL ENDP
 ; Draw top HUD (title, score, brains, kills, controls)
 TB_DRAW_HUD PROC
         push ax
+        push bx
         push cx
         push dx
         push si
@@ -507,18 +517,16 @@ TB_DRAW_HUD PROC
         mov  si, OFFSET tb_s_title
         call VID_PUTS
 
-        ; Row pre-filled yellow so PRINT_NUM digits render yellow
         mov  dh, 1
         mov  al, ' '
-        mov  ah, tb_C_VALUE
-        call VID_FILL_ROW
         mov  ah, tb_C_TEXT
+        call VID_FILL_ROW
         mov  dl, 2
         mov  si, OFFSET tb_s_score
         call VID_PUTS
-        call SET_CURSOR
         mov  ax, tb_score
-        call PRINT_NUM
+        mov  bl, tb_C_VALUE
+        call VID_PRINT_NUM
 
         mov  ah, tb_C_TEXT
         mov  dl, 24
@@ -543,9 +551,9 @@ tb_hud_noheart:
         mov  dl, 46
         mov  si, OFFSET tb_s_kills
         call VID_PUTS
-        call SET_CURSOR
         mov  ax, tb_kills
-        call PRINT_NUM
+        mov  bl, tb_C_VALUE
+        call VID_PRINT_NUM
 
         mov  dh, 2
         mov  al, ' '
@@ -563,6 +571,7 @@ tb_hud_noheart:
         pop  si
         pop  dx
         pop  cx
+        pop  bx
         pop  ax
         ret
 TB_DRAW_HUD ENDP
@@ -662,7 +671,7 @@ tb_dl_word:
         jae  tb_dl_untyped
         mov  al, '*'                ; mask typed letters
         mov  ah, tb_C_DIM
-        jmp  tb_dl_wput
+        jmp  SHORT tb_dl_wput
 tb_dl_untyped:
         mov  ah, tb_C_LETTER
         jne  tb_dl_wput             ; highlight next letter if armor cleared
@@ -763,9 +772,9 @@ tb_go_col:
         mov  dl, 32
         mov  si, OFFSET tb_o_score
         call VID_PUTS
-        call SET_CURSOR
         mov  ax, tb_score
-        call PRINT_NUM
+        mov  bl, tb_C_OVER
+        call VID_PRINT_NUM
         mov  dh, 14
         mov  dl, 25
         mov  ah, tb_C_OVER
@@ -783,7 +792,7 @@ tb_go_col:
         cmp  al, 'r'
         je   tb_go_retry
         xor  al, al
-        jmp  tb_go_done
+        jmp  SHORT tb_go_done
 tb_go_retry:
         mov  al, 1
 tb_go_done:
