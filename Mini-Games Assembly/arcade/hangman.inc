@@ -1,4 +1,4 @@
-; HANGMAN.INC - Game 1: Hangman (included by main.asm)
+; HANGMAN.INC - Game 1: Hangman (included by main.asm).
 
 hm_MAX_WRONG    EQU 6
 hm_NUM_WORDS    EQU 10
@@ -25,7 +25,7 @@ hm_revealed  db 16 dup(0)           ; 1 = position revealed
 hm_guessed   db 26 dup(0)           ; 1 = letter 'A'+i tried
 hm_msg       dw 0
 
-; Gallows and body parts (head, body, arms, legs)
+; Gallows and body parts (head, body, arms, legs).
 hm_g_top     db '+-----+$'
 hm_g_rope    db '|     |$'
 hm_g_pole    db '|$'
@@ -53,7 +53,7 @@ hm_again     db 'Press [R] to play again, ESC/any other key for the menu.$'
 
 .CODE
 
-; Main Hangman game procedure
+; Main Hangman game procedure.
 HANGMAN_GAME PROC
         push ax
         push bx
@@ -199,7 +199,7 @@ hm_exit:
         ret
 HANGMAN_GAME ENDP
 
-; Draw full Hangman screen; leaves cursor at guess prompt
+; Draw full Hangman screen; leaves cursor at guess prompt.
 HM_DRAW PROC
         push ax
         push bx
