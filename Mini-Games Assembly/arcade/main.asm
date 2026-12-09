@@ -1,6 +1,3 @@
-; MAIN.ASM - Mini-Games Assembly (8086 DOS, 80x25 text mode)
-; Prefixes: mn_ = main, hm_ = hangman, tb_ = typing, rps_ = rps
-
 .MODEL SMALL
 .STACK 400h
 
@@ -40,7 +37,7 @@ MAIN PROC
         mov  ds, ax
         mov  es, ax
 
-        mov  ah, 00h                ; seed RNG from BIOS clock
+        mov  ah, 00h
         int  1Ah
         mov  mn_seed, dx
 
@@ -50,9 +47,9 @@ mn_menu_loop:
         call PRINT_STR
 
 mn_read_key:
-        mov  ah, 08h                ; no echo (avoids echoing ESC/BS/CR)
+        mov  ah, 08h
         int  21h
-        cmp  al, 0                  ; discard extended scan code
+        cmp  al, 0
         jne  mn_not_ext
         mov  ah, 08h
         int  21h
@@ -94,8 +91,6 @@ mn_exit:
         mov  ax, 4C00h
         int  21h
 MAIN ENDP
-
-; --- Shared Helpers (preserve registers except documented outputs) ---
 
 ; Reset 80x25 color text mode (clears screen)
 CLEAR_SCREEN PROC
